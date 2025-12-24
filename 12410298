@@ -1,0 +1,132 @@
+#include <stdio.h>
+#include <string.h>
+
+/* ================= GLOBAL DATA ================= */
+
+char pipe_data[100] = "";
+char mq_data[100]   = "";
+char shm_data[100]  = "";
+
+int semaphore = 1;   // 1 = unlocked, 0 = locked
+
+int pipe_ops = 0;
+int mq_ops   = 0;
+int shm_ops  = 0;
+
+/* ================= SEMAPHORE FUNCTIONS ================= */
+
+int wait_sem() {
+    if (semaphore == 0) {
+        printf("\n[SECURITY] Access Denied! Semaphore is LOCKED\n");
+        return 0;
+    }
+    semaphore = 0;
+    printf("\n[SEMAPHORE] Locked\n");
+    return 1;
+}
+
+void signal_sem() {
+    semaphore = 1;
+    printf("[SEMAPHORE] Unlocked\n");
+}
+
+/* ================= PIPE IPC ================= */
+
+void secure_pipe() {
+    if (!wait_sem()) return;
+
+    strcpy(pipe_data, "Secure data via PIPE");
+    pipe_ops++;
+    printf("[PIPE] Data written\n");
+
+    printf("[PIPE] Receiver read: %s\n", pipe_data);
+
+    signal_sem();
+}
+
+/* ================= MESSAGE QUEUE IPC ================= */
+
+void secure_message_queue() {
+    if (!wait_sem()) return;
+
+    strcpy(mq_data, "Secure data via MESSAGE QUEUE");
+    mq_ops++;
+    printf("[MESSAGE QUEUE] Message enqueued\n");
+
+    printf("[MESSAGE QUEUE] Receiver read: %s\n", mq_data);
+
+    signal_sem();
+}
+
+/* ================= SHARED MEMORY IPC ================= */
+
+void secure_shared_memory() {
+    if (!wait_sem()) return;
+
+    strcpy(shm_data, "Secure data via SHARED MEMORY");
+    shm_ops++;
+    printf("[SHARED MEMORY] Data written\n");
+
+    printf("[SHARED MEMORY] Receiver read: %s\n", shm_data);
+
+    signal_sem();
+}
+
+/* ================= DASHBOARD ================= */
+
+void dashboard() {
+    printf("\n========== SECURE IPC DASHBOARD ==========\n");
+    printf("Pipe Operations        : %d\n", pipe_ops);
+    printf("Message Queue Ops      : %d\n", mq_ops);
+    printf("Shared Memory Ops      : %d\n", shm_ops);
+    printf("Semaphore Status       : %s\n",
+           semaphore ? "UNLOCKED" : "LOCKED");
+    printf("=========================================\n");
+}
+
+/* ================= MENU ================= */
+
+void menu() {
+    printf("\n--- Secure IPC Framework ---\n");
+    printf("1. Secure Pipe IPC\n");
+    printf("2. Secure Message Queue IPC\n");
+    printf("3. Secure Shared Memory IPC\n");
+    printf("4. Show Dashboard\n");
+    printf("0. Exit\n");
+    printf("Enter choice: ");
+}
+
+/* ================= MAIN ================= */
+
+int main() {
+    int choice;
+
+    printf("=== Secure Inter-Process Communication Framework (C) ===\n");
+
+    do {
+        menu();
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                secure_pipe();
+                break;
+            case 2:
+                secure_message_queue();
+                break;
+            case 3:
+                secure_shared_memory();
+                break;
+            case 4:
+                dashboard();
+                break;
+            case 0:
+                printf("Exiting program...\n");
+                break;
+            default:
+                printf("Invalid choice!\n");
+        }
+    } while (choice != 0);
+
+    return 0;
+}
